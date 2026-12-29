@@ -10,9 +10,9 @@ from PIL import Image
 ZIEL = Path(__file__).resolve().parent.parent / "Profile"
 B, H = 128, 40          # LEDs
 ZELLE = 10              # Pixel je LED
-FPS, DAUER = 10, 4.0    # Bilder je Sekunde, Sekunden je Szene
+FPS, DAUER = 10, 3.0    # Bilder je Sekunde, Sekunden je Szene
 N = int(FPS * DAUER)
-BLENDE = 6              # Bilder für den Übergang
+BLENDE = 5              # Bilder für den Übergang
 Y, X = np.mgrid[0:H, 0:B].astype(float)
 rng = np.random.default_rng(7)
 
@@ -239,7 +239,129 @@ def zuhause(t):
     return b
 
 
-SZENEN = [("weltall", weltall), ("eisstadt", eisstadt), ("attention", attention), ("chip", chip), ("zuhause", zuhause)]
+def vmodell(t):
+    """V-Modell: links Anforderungen, rechts Tests; jeder Test belegt seine Anforderung."""
+    b = verlauf(Y / H, "02060c", "06182a")
+    pos = t * 10.5
+    offen, belegt = rgb("2f8cff"), rgb("3dff8f")
+
+    def block(x, y, w, farbe, an):
+        b[y:y + 5, x:x + w] = farbe * (.07 + .75 * np.clip(an, 0, 1))
+        b[y, x:x + w] = farbe * (.12 + 1.1 * np.clip(an, 0, 1))
+        b[y + 2, x + 2:x + w - 2] = rgb("ffffff") * (.03 + .8 * np.clip(an, 0, 1))
+
+    for k in range(4):
+        y, links, rechts = 3 + 8 * k, 59 + 6 * k, 114 - 6 * k
+        fort = np.clip(pos - (8 - k), 0, 1)                  # Test k ist fertig, die Spur läuft zurück
+        a, e = links + 13, rechts
+        for x in range(a, e):
+            if (x + int(t * 30)) % 3:
+                b[y + 2, x] = belegt * .9 if x >= e - fort * (e - a) and fort > 0 else rgb("1b3a5c") * .5
+        block(links, y, 13, belegt if fort >= 1 else offen, pos - k)
+        block(rechts, y, 13, belegt, pos - (8 - k))
+    block(86, 34, 14, rgb("ffb02e"), pos - 4)
+    return b
+
+
+def strecke(punkte, f):
+    """Punkt bei Anteil f auf einem Linienzug."""
+    p = np.array(punkte, float)
+    laengen = np.abs(np.diff(p, axis=0)).sum(1)
+    weg = np.clip(f, 0, 1) * laengen.sum()
+    for i, l in enumerate(laengen):
+        if weg <= l or i == len(laengen) - 1:
+            return p[i] + (p[i + 1] - p[i]) * min(1, weg / max(l, 1e-6))
+        weg -= l
+
+
+def agenten(t):
+    """Ein Koordinator verteilt, vier Agenten bauen, ein Tor prüft; eins geht zurück."""
+    b = verlauf(Y / H, "06030e", "140a26")
+    farben = [rgb(f) for f in ("35d0ff", "ffb02e", "ff4f9a", "a06bff")]
+    reihen = (4, 14, 25, 35)
+    gut, schlecht = rgb("3dff8f"), rgb("ff3524")
+    hin = [[(66, 20), (76, 20), (76, y), (88, y)] for y in reihen]
+    her = [[(92, y), (104, y), (104, 20), (115, 20)] for y in reihen]
+    for wege in (hin, her):
+        for weg in wege:
+            for f in np.linspace(0, 1, 90):
+                x, y = strecke(weg, f)
+                b[int(y), int(x)] = rgb("3a2c66") * .8
+
+    def paket(weg, f, farbe):
+        for k in range(6):
+            if 0 < f - k * .035 < 1:
+                x, y = strecke(weg, f - k * .035)
+                b[int(y), int(x)] = np.maximum(b[int(y), int(x)], farbe * 1.4 * .68 ** k)
+
+    for i, f in enumerate(farben):
+        paket(hin[i], t / .3 - i * .08, f)
+        paket(her[i], (t - .42 - i * .03) / .28, f)
+        if i == 2:
+            paket(her[i][::-1], (t - .78) / .2, schlecht)
+    for i, (y, f) in enumerate(zip(reihen, farben)):
+        arbeit = .28 + i * .02 < t < .46 + i * .03
+        hell = .75 + .5 * np.sin(t * 60 + i) if arbeit else .3 if t < .28 else .75
+        farbe = schlecht if i == 2 and t > .96 else f
+        b[y - 3:y + 4, 87:94] = farbe * hell
+        b[y - 1:y + 2, 89:92] = rgb("ffffff") * (.9 if arbeit else .25)
+    b = mische(b, rgb("ffffff") * (1.1 if t < .12 else .7) * np.ones((H, B, 1)), 5.6 - np.hypot(X - 64, Y - 20))
+    b = mische(b, rgb("2a1f4d") * np.ones((H, B, 1)), 2.8 - np.hypot(X - 64, Y - 20))
+    tor = np.abs(X - 118) + np.abs(Y - 20)
+    farbe = rgb("4a3c78") if t < .7 else schlecht if .76 < t < .88 else gut
+    b = mische(b, farbe * (1.1 if t >= .7 else .8) * np.ones((H, B, 1)), 7.5 - tor)
+    b = mische(b, rgb("0a0614") * np.ones((H, B, 1)), 4.5 - tor)
+    b = mische(b, farbe * np.ones((H, B, 1)), 2.5 - tor)
+    return b
+
+
+# (Breite, Farbe, bleibt) je Zeile des Kontextfensters
+KONTEXT = [[(14, 0, 1), (9, 4, 0), (19, 4, 0)], [(8, 4, 0), (20, 1, 1), (13, 4, 0)], [(24, 4, 0), (17, 2, 1)],
+           [(11, 1, 1), (19, 4, 0), (11, 3, 1)], [(27, 4, 0), (14, 4, 0)], [(16, 2, 1), (25, 4, 0)]]
+
+
+def kontext(t):
+    """Kontextfenster: läuft voll, Rauschen fliegt raus, das Wichtige rückt zusammen."""
+    b = np.zeros((H, B, 3)) + rgb("04060a")
+    farben = [rgb(f) for f in ("ffffff", "35d0ff", "ffb02e", "ff4f9a", "56627a")]
+    b[2:38, 71:118] = rgb("0a1220")
+    voll = np.clip(t / .42, 0, 1) if t < .5 else 1 - .62 * np.clip((t - .5) / .25, 0, 1)
+    rand = verlauf(np.array(voll), "3dff8f", "ffd23a", "ff3524")
+    b[1:39, [70, 118]] = b[[1, 38], 70:119] = rand * .9
+    b[int(37 - 34 * voll):38, 122:125] = rand * 1.1            # Füllstand
+    bleiben, nr = [], 0
+    for z, zeile in enumerate(KONTEXT):
+        x = 73
+        for w, f, bleibt in zeile:
+            bleiben.append((z, x, w, f, bleibt, nr))
+            x += w + 1
+            nr += 1
+    zx, zz = 73, 0
+    for z, x, w, f, bleibt, i in bleiben:
+        ein = np.clip((t - i * .026) / .07, 0, 1)
+        if ein <= 0:
+            continue
+        hell, px, pz = .85, x + (1 - ein) ** 2 * 50, float(z)
+        if bleibt:
+            if zx + w > 117:
+                zx, zz = 73, zz + 1
+            m = np.clip((t - .62) / .16, 0, 1)
+            m = m * m * (3 - 2 * m)
+            px, pz = px + (zx - px) * m, z + (zz - z) * m
+            zx += w + 1
+        else:
+            hell *= 1 - np.clip((t - .48 - (i % 5) * .02) / .06, 0, 1)
+        if hell > 0:
+            o, l = int(round(4 + pz * 5.6)), int(round(px))
+            b[o:o + 4, l:min(l + w, 118)] = farben[f] * hell
+    if t > .8:                                                # die Antwort
+        lang = int(41 * min(1, (t - .8) / .15))
+        b[29:34, 73:73 + lang] = rgb("3dff8f") * 1.2
+    return b
+
+
+SZENEN = [("weltall", weltall), ("vmodell", vmodell), ("agenten", agenten), ("attention", attention),
+          ("kontext", kontext), ("eisstadt", eisstadt), ("chip", chip), ("zuhause", zuhause)]
 
 
 def led_kern():
@@ -294,8 +416,8 @@ def main():
     bilder[0].save(ZIEL / "tafel.webp", save_all=True, append_images=bilder[1:], duration=round(1000 / FPS),
                    loop=0, quality=48, method=4)
     bilder[0].save(ZIEL / "tafel-still.webp", quality=88)
-    for (name, f), t in zip(SZENEN, (.1, .3, .98, .62, .8)):
-        als_bild(f(t)[:, 60:], B - 60).save(ZIEL / f"{name}.webp", quality=86)
+    for (name, f), t in zip(SZENEN, (.1, .72, .66, .98, .46, .3, .62, .8)):
+        als_bild(f(t)[:, 56:], B - 56).save(ZIEL / f"{name}.webp", quality=86)
 
 
 if __name__ == "__main__":
