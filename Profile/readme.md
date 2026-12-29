@@ -1,92 +1,80 @@
-<div align="center">
+<p><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="tafel-still.webp">
+  <img src="tafel.webp" width="100%" alt="An LED board reading sweady labs. It cycles through a ringed planet, a frozen city under northern lights, attention arcs between tokens, a wafer being exposed and a house at dusk.">
+</picture></p>
 
-![sweady labs banner](banner.svg)
+A one-person workshop in Germany. I build things to find out how they work, and most of them end up in a browser, in Blender or on a Raspberry Pi. The board above is modelled on the LED matrix in my hallway. This is what it is showing:
 
-</div>
+<table>
+<tr>
+<td width="42%"><img src="weltall.webp" width="100%" alt="Ringed planet with a moon, drawn in LEDs"></td>
+<td>
 
-# sweady labs
+### Space you can fly through
 
-> *Where curiosity meets code, and experiments become innovations*
+A solar system in the browser, with the planets where they really are tonight. Getting to the Moon takes a proper transfer orbit. After landing, you get out and walk.
 
----
+`Three.js` `WebGPU` `orbital mechanics`
 
-## Who We Are
+</td>
+</tr>
+<tr>
+<td><img src="eisstadt.webp" width="100%" alt="Snowy city with a TV tower under northern lights, drawn in LEDs"></td>
+<td>
 
-Welcome to **sweady labs** – a digital workshop where ideas take shape through pixels, circuits, and algorithms. We're not just building software; we're crafting experiences that blend cutting-edge AI with tangible, real-world solutions.
+### Worlds to wander around in
 
-Think of us as mad scientists (the friendly kind) who believe that the best technology is:
-- **Privacy-first** – Your data stays yours
-- **Local & self-hosted** – Independence over dependency
-- **Creative & practical** – Beauty meets function
-- **Experimental** – We learn by building
+A frozen city, far in the future. Nothing to fight and no timer, just streets to explore and people to talk to.
 
----
+`Three.js` `Blender` `Python`
 
-## What We Build
+</td>
+</tr>
+<tr>
+<td><img src="attention.webp" width="100%" alt="Arcs connecting one token to the tokens before it, drawn in LEDs"></td>
+<td>
 
-### **AI-Powered Tools**
-Making artificial intelligence work *for* you, not against you:
-- **JobMatchAI** – Let LLMs craft your perfect application letter while you focus on being awesome
-- **Paperless RAG Chatbot** – Chat with your documents like they're your smartest colleague (running locally on your Mac)
+### Language models, opened up
 
-### **Home Automation & IoT**
-Because your home deserves to be as smart as you are:
-- **NetworkMonitorFritzBox** – Keep tabs on your network with Grafana & Prometheus
-- **CircuitpyRGBMatrixS3** – Turn LED matrices into art with CircuitPython magic
+What happens between a prompt and the next word, as 3D scenes you can step through. The numbers in them come from a real GPT-2, not from a drawing.
 
----
+`transformers` `local models` `AI agents`
 
-## Our Philosophy
+</td>
+</tr>
+<tr>
+<td><img src="chip.webp" width="100%" alt="Wafer being exposed die by die, drawn in LEDs"></td>
+<td>
 
-```python
-def sweady_way():
-    while True:
-        experiment()
-        learn()
-        build()
-        share()
-        repeat()
-```
+### From sand to chip
 
-We believe in:
-- **Open experimentation** over perfection paralysis
-- **Local-first solutions** over cloud lock-in
-- **Practical innovation** over buzzword bingo
-- **Learning by doing** over analysis paralysis
+Photolithography as one long camera move: quartz goes in, a packaged chip comes out. The whole scene is built by script, not by hand.
 
----
+`Blender` `Python`
 
-## Tech We Love
+</td>
+</tr>
+<tr>
+<td><img src="zuhause.webp" width="100%" alt="House at dusk with lit rooms and a small server, drawn in LEDs"></td>
+<td>
 
-Our toolkit includes (but isn't limited to):
-- Python (our Swiss Army knife)
-- LLMs & AI (Ollama, local models)
-- Monitoring & Viz (Grafana, Prometheus)
-- IoT & Embedded (CircuitPython, ESP32)
-- Automation (n8n, self-hosted workflows)
+### A house that keeps its data
 
----
+Dashboards, documents, backups and a hallway mirror, all running on a Raspberry Pi at home instead of in someone else's cloud.
 
-## Join the Experiment
+`Raspberry Pi` `Django` `CircuitPython`
 
-Whether you're:
-- A tinkerer who loves breaking things 
-- A developer who ships code at 3 AM
-- A privacy advocate who self-hosts everything
-- Someone who just thinks our projects are neat
+</td>
+</tr>
+</table>
 
-**You're welcome here!**
+### Take something home
 
-Check out our repositories, fork something interesting, or just star a project to say hi. We're always experimenting, always learning, and always excited to see what happens when curious minds collide.
+Most of the workshop is private. These two are open:
 
----
+- **[CircuitpyRGBMatrixS3](https://github.com/sweady-labs/CircuitpyRGBMatrixS3)** runs the real LED matrix: clock, messages, games that play themselves, and a web page to control it from your phone.
+- **[JobMatchAI](https://github.com/sweady-labs/JobMatchAI)** is an n8n workflow that drafts a cover letter from your profile and a job posting.
 
-<div align="center">
+Questions, or building something similar? [Find me on LinkedIn](https://www.linkedin.com/in/enrico-schmidt/).
 
-**sweady labs** – *Building the future, one experiment at a time* 
-
-[![Made with ❤️ and ☕](https://img.shields.io/badge/Made%20with-❤️%20%26%20☕-red)]()
-[![Powered by Curiosity](https://img.shields.io/badge/Powered%20by-Curiosity-blue)]()
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?logo=linkedin)](https://www.linkedin.com/in/enrico-schmidt/)
-
-</div>
+<sub>The board is 5,120 simulated LEDs, drawn by <a href="../tools/led_tafel.py">one Python script</a>.</sub>
